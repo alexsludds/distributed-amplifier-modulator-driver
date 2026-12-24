@@ -2,7 +2,7 @@
 import sys
 from cm import *
 from tb_mzm import bw, ac
-F = dict(corner="bcs", T=0, k_r=.9, k_c=.9, VTT=5.25, VCAS=2.6)
+F = CORN['fast']
 def one(c, full=True):
     r = []
     for cor in ({}, F):

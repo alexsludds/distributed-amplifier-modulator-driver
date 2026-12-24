@@ -5,7 +5,6 @@ from tb_mzm import *
 from concurrent.futures import ThreadPoolExecutor
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results"); DOC = RES+"/../docs"
 FMT = dict(nrz53=(53.125e9, 2, 1.0, "53 GBd NRZ (53 Gb/s)"), nrz106=(106.25e9, 2, 1.0, "106 GBd NRZ (106 Gb/s)"), pam53=(53.125e9, 4, .95, "53 GBd PAM4 (106 Gb/s)"), pam106=(106.25e9, 4, .95, "106 GBd PAM4 (212 Gb/s)"))
-CORN = dict(typ={}, slow=dict(corner="wcs", T=100, k_r=1.1, k_c=1.1, VTT=4.75, VCAS=2.4), fast=dict(corner="bcs", T=0, k_r=.9, k_c=.9, VTT=5.25, VCAS=2.6))
 def drv50(baud, nsym, pam, vppd, **k):
     """same source and pattern as tb_mzm.tran, output into an ideal 50 ohm per side returned to VTT"""
     net, p = core(**k); T = 1/baud; A = vppd/2
@@ -46,11 +45,11 @@ def one(n, c, dut):
     return m
 if __name__ == "__main__":
     if sys.argv[1] == "run":
-        n = sys.argv[2]; J = [(c, d) for c in CORN for d in ("drv", "mzm")]
+        n = sys.argv[2]; J = [(c, d) for c in ('typ', 'slow', 'fast') for d in ("drv", "mzm")]
         with ThreadPoolExecutor(3) as ex: o = list(ex.map(lambda a: one(n, *a), J))
         json.dump({f"{d}_{c}": m for (c, d), m in zip(J, o)}, open(f"{RES}/eyes_{n}.json", "w"), indent=1, default=float)
         for (c, d), m in zip(J, o): print(n, d, c, {a: round(float(b), 3) for a, b in m.items() if b is not None and a != "delay"})
     if sys.argv[1] == "mzm":      # reference modulator alone, ideal 50 ohm source
         mz, M = mzm(P); n = M["nseg"]; v = [f"{q}(jp{i})" for i in range(n) for q in ("vr", "vi")]
-        d = run(f"{lib('typ')}\nVtt vtt 0 5\nVs s 0 dc 5 ac 1\nVs2 s2 0 dc 5 ac 0\nRs s oppad 50\nRs2 s2 onpad 50\nVcm x 0 0\nIb1 oppad 0 44m\nIb2 onpad 0 44m\n"+mz, "ac lin 100 0.8e9 80e9", v+["vr(oppad)", "vi(oppad)"]); f = d[:, 0]; V = d[:, 1:1+2*n:2]+1j*d[:, 2:2+2*n:2]; z = (np.arange(n)+.5)*M["len"]/n
+        d = run(f"{lib('typ')}\nVtt vtt 0 {P['VTT']}\nVs s 0 dc {P['VTT']} ac 1\nVs2 s2 0 dc {P['VTT']} ac 0\nRs s oppad 50\nRs2 s2 onpad 50\nVcm x 0 0\nIb1 oppad 0 44m\nIb2 onpad 0 44m\n"+mz, "ac lin 100 0.8e9 80e9", v+["vr(oppad)", "vi(oppad)"]); f = d[:, 0]; V = d[:, 1:1+2*n:2]+1j*d[:, 2:2+2*n:2]; z = (np.arange(n)+.5)*M["len"]/n
         eo = (V*np.exp(-2j*np.pi*f[:, None]*(M["len"]-z)*1e-3*M["ng"]/2.998e8)).mean(1); s11 = 2*(d[:, 2*n+1]+1j*d[:, 2*n+2])-1; print("EO bw", bw(f, eo), "GHz; S11 max to 40 GHz", (20*np.log10(abs(s11[f < 40e9]))).max())

@@ -41,9 +41,9 @@ def tran(baud=64e9,nsym=150,pam=2,vppd=1.0,m=None,dt=None,raw=None,extra=(),keep
     if txbw: drv=txsrc(t,y,A,txbw)
     sel=list(range(0,N)); dt=dt or min(T/30,.5e-12)
     d=run(net+"\n"+mz+"\n"+drv,f"tran {dt} {nsym*T+20e-12}",[f"v(j{s}{i})" for s in "pn" for i in sel]+["v(oppad)","v(onpad)","v(ippad)","v(inpad)"]+list(extra),post=f"linearize",keep=keep,timeout=580)
-    t=d[:,0]; J=d[:,1:1+2*N]; ph=phase_law(M); z=(np.arange(N)+.5)*M['len']/N; dl=(M['len']-z)*1e-3*M['ng']/2.998e8
+    t=d[:,0]; J=d[:,1:1+2*N]-M['Va']; ph=phase_law(M); z=(np.arange(N)+.5)*M['len']/N; dl=(M['len']-z)*1e-3*M['ng']/2.998e8
     phi=[sum(ph(np.interp(t-dl[i],t,J[:,i+q*N])) for i in range(N))*M['len']/N for q in (0,1)]
-    dphi=phi[0]-phi[1]; P=.5*(1+np.sin(dphi))        # quadrature biased
+    dphi=phi[0]-phi[1]; P=.5*(1+np.sin(dphi-np.radians(M['off'])))        # biased M['off'] degrees below quadrature
     return dict(t=t,J=J,vod=d[:,2*N+1]-d[:,2*N+2],vop=d[:,2*N+1],von=d[:,2*N+2],vid=d[:,2*N+3]-d[:,2*N+4],P=P,dphi=dphi,T=T,lv=lv,x=d[:,2*N+5:])
 def bw(f,x,ref=0): d=20*np.log10(abs(x)); d=d-d[ref]; i=np.argmax(d<-3); return f[i]/1e9 if d.min()<-3 else np.inf
 def eye_metrics(r,skip=12):

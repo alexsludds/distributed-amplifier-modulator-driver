@@ -15,6 +15,6 @@ def cm(Lsup=0, fmax=120e9, n=240, **k):
     c = lambda d, i: d[:, i]+1j*d[:, i+1]
     return d[:, 0], 2*c(d, 1)-1, 2*c(d, 3), 2*c(e, 1)-1, 2*c(e, 3)
 if __name__ == "__main__":
-    cs = [dict(Lsup=l, **k) for l in (0, 50e-12, 200e-12) for k in ({}, dict(corner="bcs", T=0, k_r=.9, k_c=.9, VTT=5.25, VCAS=2.6))]
+    cs = [dict(Lsup=l, **k) for l in (0, 50e-12, 200e-12) for k in ({}, CORN['fast'])]
     for c, (f, s11, s21, s22, s12) in zip(cs, ThreadPoolExecutor(6).map(lambda c: cm(**c), cs)):
         m = mu(s11, s21, s22, s12); i = m.argmin(); print(f"L={c['Lsup']*1e12:.0f}pH {c.get('corner','typ')}: Scc21 {db(s21)[0]:.1f} dB low-f, max {db(s21).max():.1f} dB @ {f[db(s21).argmax()]/1e9:.1f} GHz; |S11|max {db(s11).max():.1f} |S22|max {db(s22).max():.1f}; mu min {m[i]:.2f} @ {f[i]/1e9:.1f} GHz")

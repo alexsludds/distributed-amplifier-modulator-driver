@@ -26,8 +26,8 @@ def states():
 def corner(k):
     c = cm(fmax=200e9, n=200, **k); q = sparam(200e9, 200, **k)
     f, s11, s21, s22, s12 = sparam(100e9, 50, **k); st = static(**k); f2, eo, v, _ = ac(60e9, 60, **k); r = tran(53.125e9, 90, 2, 1.0, **k); n = r['t'] > 12*r['T']
-    return dict(mu_cm=mu(*c[1:]).min(), mu_dm=mu(*q[1:]).min(), gain=db(s21)[0], bw=bw(f, s21), s11=db(s11)[f < 50e9].max(), s22=db(s22)[f < 50e9].max(), pk=db(s21).max()-db(s21)[0], eo_bw=bw(f2, eo), swing=np.ptp(r['vod'][n]), vj_min=r['J'].min(), vj_max=r['J'].max(), **{a: st[a] for a in ("sat_vppd", "thd_4vppd", "P_mW", "VCE_cas_pk4", "VCB_cas_pk4", "VCE_cas_q")})
-CORN = dict(typ={}, cold=dict(T=0), hot=dict(T=100), hbt_bcs=dict(corner="bcs"), hbt_wcs=dict(corner="wcs"), R_hi=dict(k_r=1.1), R_lo=dict(k_r=.9), C_hi=dict(k_c=1.1), C_lo=dict(k_c=.9), V_hi=dict(VTT=5.25, VCAS=2.6), V_lo=dict(VTT=4.75, VCAS=2.4), slow=dict(corner="wcs", T=100, k_r=1.1, k_c=1.1, VTT=4.75, VCAS=2.4), fast=dict(corner="bcs", T=0, k_r=.9, k_c=.9, VTT=5.25, VCAS=2.6), wire_pess=dict(Cwo=22e-15, Cwm=14e-15, Cwb=8e-15))
+    gd = -np.gradient(np.unwrap(np.angle(s21)), f)/2/np.pi*1e12; gd = gd[(f > 2.1e9) & (f <= 50e9)]
+    return dict(gdv=np.ptp(gd)/2, vcb_min4=st['VCB_cas_min4'], tail_ce=st['Vtail_CE'], mu_cm=mu(*c[1:]).min(), mu_dm=mu(*q[1:]).min(), gain=db(s21)[0], bw=bw(f, s21), s11=db(s11)[f < 50e9].max(), s22=db(s22)[f < 50e9].max(), pk=db(s21).max()-db(s21)[0], eo_bw=bw(f2, eo), swing=np.ptp(r['vod'][n]), vj_min=r['J'].min(), vj_max=r['J'].max(), **{a: st[a] for a in ("sat_vppd", "thd_4vppd", "P_mW", "VCE_cas_pk4", "VCB_cas_pk4", "VCE_cas_q")})
 def table(S):
     k0 = list(S["corners"]["typ"]); print("%-10s" % "corner", " ".join("%8s" % a[:8] for a in k0))
     for n, r in S["corners"].items(): print("%-10s" % n, " ".join("%8.2f" % r[a] for a in k0) if "error" not in r else r)
@@ -43,7 +43,7 @@ if __name__ == "__main__":     # usage: final.py main | corners i n | merge
     else:
         ex = ThreadPoolExecutor(5); J = dict(sp=ex.submit(sparam, 120e9, 120), sp2=ex.submit(sparam, 200e9, 400), cm=ex.submit(cm, 0, 200e9, 400), ac=ex.submit(ac), st=ex.submit(static), states=ex.submit(states)); S = {}
         for n, b, m, v in (("nrz53", 53.125e9, 2, 1.), ("nrz64", 64e9, 2, 1.), ("nrz80", 80e9, 2, 1.), ("pam53", 53.125e9, 4, .95)): J[n] = ex.submit(tran, b, 260, m, v)
-        J["over"] = ex.submit(tran, 53.125e9, 130, 2, 2.0, VTT=4.75, VCAS=2.4)
+        J["over"] = ex.submit(tran, 53.125e9, 130, 2, 2.0, **CORN['V_lo'])
         f, s11, s21, s22, s12 = J["sp"].result(); w = J["sp2"].result(); c = J["cm"].result(); gd = -np.gradient(np.unwrap(np.angle(s21)), f)/2/np.pi*1e12; b67 = f <= 67e9; g = db(s21)-db(s21)[0]
         np.savez(RES+"/sparam.npz", f=f, s11=s11, s21=s21, s22=s22, s12=s12, gd=gd, f2=w[0], mu_dm=mu(*w[1:]), mu_cm=mu(*c[1:]), scc21=c[2])
         S.update(gain_dB=db(s21)[0], bw3_GHz=bw(f, s21), ripple67_dB=[g[b67].min(), g[b67].max()], s11_67=db(s11)[b67].max(), s22_67=db(s22)[b67].max(), s12_max=db(s12).max(), mu_dm_200G=mu(*w[1:]).min(), mu_cm_200G=mu(*c[1:]).min(), scc21_max=db(c[2]).max(), gd_ps=[gd[(f > 2e9) & b67].min(), gd[(f > 2e9) & b67].max()])

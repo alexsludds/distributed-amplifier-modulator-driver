@@ -8,24 +8,28 @@ from da import summ
 from scipy.optimize import least_squares
 
 P = dict(N=8, I=12.5e-3, nxc=5, lec=5.0, nx1=6, RE=32.0, pitch=220.0, wo=5.0, wi=3.0, yo=85.0, yi=30.0, ysh=57.0,
-         VTT=5.0, VCAS=2.5, VBB=1.65, Rcb=1., Lcb=5e-12, Rbs=0.0, Rsn=13., Csn=400e-15, Lsn=8e-12, Ccb=0.9e-12, Cde=20.7e-15, Rz=45.0, Cz=199e-15, Rt=50.0, Rbt=45.0, RL=50.0,
+         VTT=4.5, VCAS=2.3, VBB=1.6, Rcb=1., Lcb=5e-12, Rbs=0.0, Rsn=13., Csn=400e-15, Lsn=8e-12, Ccb=0.9e-12, Cde=20.7e-15, Rz=45.0, Cz=199e-15, Rt=50.0, Rbt=45.0, RL=50.0,
          Cwb=5.5e-15, Cwo=14.5e-15, Cwm=5e-15, Cwe=8e-15, Cwt=33e-15, Lstub=27.7e-12, Lbt=12.4e-12, Cio=1.62e-15, Cend=40e-15, lend=0.5, Lin=100.0, Lout=100.0,
-         Cpad=30e-15, tail="npn", nxt=10, Vdeg=0.15, T=60, corner="typ", res="ideal", k_r=1.0, k_c=1.0, Cinx=0.0, Coutx=0.0, wire=None)
+         Cpad=30e-15, tail="npn", nxt=10, Vdeg=0.15, T=60, corner="typ", res="ideal", k_r=1.0, k_c=1.0, two=0., twi=0., tp=0., Cinx=0.0, Coutx=0.0, wire=None)
 # assumed silicon-photonic travelling-wave MZM, per arm. Junction: cathode on signal, anode on ground.
-MZ = dict(len=2.5, L=0.667e-9, Ctl=80e-15, Cj0=365e-15, Vbi=0.9, mj=0.4, Rs=4.0, Rdc=2.0, Rs30=9.0, ng=3.9,
-          VpiL=2.2, nseg=20, Lb=40e-12, Cp=25e-15, RT=50.0)
+MZ = dict(len=2.0, L=0.667e-9, Ctl=80e-15, Cj0=365e-15, Vbi=0.9, mj=0.4, Rs=4.0, Rdc=2.0, Rs30=9.0, ng=3.9,
+          VpiL=2.2, nseg=20, Lb=40e-12, Cp=25e-15, RT=50.0, Va=0.0, off=10.0)     # Va: anode bias, 0 = grounded; off: optical bias, degrees below quadrature
 
+# supplies +-5 %, resistors and MIM capacitors +-10 %, chip temperature 0 / 60 / 100 C (HBT self-heating is added by the model)
+_LO = dict(VTT=4.275, VCAS=2.185, VBB=1.52); _HI = dict(VTT=4.725, VCAS=2.415, VBB=1.68)
+CORN = dict(typ={}, cold=dict(T=0), hot=dict(T=100), hbt_bcs=dict(corner="bcs"), hbt_wcs=dict(corner="wcs"), R_hi=dict(k_r=1.1), R_lo=dict(k_r=.9), C_hi=dict(k_c=1.1), C_lo=dict(k_c=.9), V_hi=_HI, V_lo=_LO,
+            slow=dict(corner="wcs", T=100, k_r=1.1, k_c=1.1, **_LO), fast=dict(corner="bcs", T=0, k_r=.9, k_c=.9, **_HI), wire_pess=dict(Cwo=22e-15, Cwm=14e-15, Cwb=8e-15))
 GTOP = 1.46   # solid Metal1 ground under the RF lines (mesh elsewhere)
 @lru_cache(None)
 def lines(wo, wi, yo, yi, ysh=None, wsh=4.0):
     c = [(-yo-wo/2, -yo+wo/2, "TM2"), (-yi-wi/2, -yi+wi/2, "TM2"), (yi-wi/2, yi+wi/2, "TM2"), (yo-wo/2, yo+wo/2, "TM2")]
     C, L, Rdc, Rs = rlgc(c, GTOP, xmax=200, gnds=[(q*ysh-wsh/2, q*ysh+wsh/2, l) for q in (-1, 1) for l in ('TM2', 'TM1', 'M5')] if ysh else ())
     fn = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'em', 'lines_em.json')
-    if os.path.exists(fn) and (wo, wi, yo, yi, ysh) == (5., 3., 85., 30., 57.):   # openEMS result for the laid-out geometry
+    if os.path.exists(fn) and (yo, yi, ysh) == (85., 30., 57.):   # openEMS result for the laid-out geometry; other widths scale by the same EM/2-D ratio
         D = json.load(open(fn)); C = C.copy(); L = L.copy()
         for M, e, r in ((C, np.array(D['C']), np.array(D['C2d'])), (L, np.array(D['L']), np.array(D['L2d']))):
             for i, j, a, b in ((2, 2, 0, 0), (3, 3, 1, 1), (2, 3, 0, 1)):
-                M[i, j] += e[a, b]-r[a, b]; M[3-i, 3-j] = M[i, j]
+                M[i, j] *= e[a, b]/r[a, b]; M[3-i, 3-j] = M[i, j]
             M[3, 2] = M[2, 3]; M[0, 1] = M[2, 3]; M[1, 0] = M[2, 3]
     f = np.logspace(8, 11.2, 40); w = 2j*np.pi*f; sk = []
     for i in range(4):
@@ -60,7 +64,7 @@ def core(**k):
     o = [lib(p['corner']), f".temp {p['T']}"]
     # physical order bottom->top. Each half-cell inverts, so OUT- runs beside IN+ and nothing crosses
     nm = lambda i: (f"op{i}", f"in{i}", f"ip{i}", f"on{i}")
-    for i in range(N+1): o.append(seg(f"s{i}", nm(i), nm(i+1), p['pitch']*(p['lend'] if i in (0, N) else 1), p))
+    for i in range(N+1): o.append(seg(f"s{i}", nm(i), nm(i+1), p['pitch']*(p['lend'] if i in (0, N) else 1)*(1+p['tp']*(i/N-.5)), {**p, 'wo': round(p['wo']+p['two']*(i/N-.5), 1), 'wi': round(p['wi']+p['twi']*(i/N-.5), 1)}))   # tw*, tp: linear taper of width / section length
     # line extensions to pads: input (left) and output (right)
     o.append(seg("fi", ("x", "inpad", "ippad", "x"), nm(0), p['Lin'], p, (1, 2)))
     o.append(seg("fo", nm(N+1), ("oppad", "x", "x", "onpad"), p['Lout'], p, (0, 3)))
@@ -97,7 +101,7 @@ def mzm(p, m=None):
             o += [f"L{x} {a} {x}a {m['L']*d}", f"R{x} {x}a {x}b {m['Rdc']*d}", f"R{x}_1 {x}b {x}c {r1*d}", f"L{x}_1 {x}b {x}c {l1*d}",
                   f"R{x}_2 {x}c {x}d {r2*d}", f"L{x}_2 {x}c {x}d {l2*d}", f"V{x} {x}d {b} 0", f"C{x} {b} 0 {m['Ctl']*d}", f"Rj{x} {b} j{s}{i} {m['Rs']/d}",
                   # charge of depletion capacitance, vj = reverse bias (clamped just below Vbi)
-                  f"Cj{x} j{s}{i} 0 Q='{m['Cj0']*d*m['Vbi']/(1-m['mj']):.6g}*(max(1+v(j{s}{i})/{m['Vbi']},0.05)^{1-m['mj']}-1)'"]
+                  f"Cj{x} j{s}{i} 0 Q='{m['Cj0']*d*m['Vbi']/(1-m['mj']):.6g}*(max(1+(v(j{s}{i})-({m['Va']}))/{m['Vbi']},0.05)^{1-m['mj']}-1)'"]
     return "\n".join(o), m
 RL = lambda p: f"RLp oppad vtt {p['RL']}\nRLn onpad vtt {p['RL']}"
 def sparam(fmax=120e9, n=120, mode="d", **k):

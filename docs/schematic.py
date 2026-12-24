@@ -30,13 +30,13 @@ class S:
     def save(s, n): s.f.savefig(D+n+".svg", facecolor="white"); s.f.savefig(D+n+".png", facecolor="white", dpi=130); plt.close(s.f)
 
 # ------------------------------------------------------------ top level
-s = S(25, 12.4, -2.2, -6.2); XC = [3.4, 6.6, 11.4]
+s = S(28.2, 12.4, -5.4, -6.2); XC = [3.4, 6.6, 11.4]
 for q, inn, out, y in ((1, "INP", "OUTN", 0), (-1, "INN", "OUTP", 0)):
-    yi, yo = q*1.9, q*3.7; s.pin(-.6, yi, inn); s.w((-.6, yi), (13.6, yi)); s.w((1.2, yo), (14.6, yo))
+    yi, yo = q*1.9, q*3.7; s.pin(-.6, yi, inn, "left"); s.a.texts[-1].set_position((-.95, yi-.42*q)); s.cap(-3.2, yi, -2.0, yi); s.t(-2.6, yi-.6*q, "100 nF", "center"); s.w((-2.0, yi), (-.6, yi)); s.w((-4.0, yi), (-3.2, yi)); s.t(-4.1, yi, "SerDes", "right"); s.w((-.6, yi), (13.6, yi)); s.w((1.2, yo), (14.6, yo))
     for a, b in ((1.6, 2.8), (4.0, 6.0), (7.2, 8.3), (9.7, 10.8), (12.0, 13.1)):
         s.line(a, b, yi, c="#d9e8d4"); s.line(a, b, yo)
     for a in (yi, yo): s.a.add_patch(plt.Rectangle((8.45, a-.2), 1.1, .4, fc="white", ec="none", zorder=4)); s.t(9, a, "• • •", "center", zorder=5)
-    s.w((1.2, yo), (1.2, q*4.0)); s.res(1.2, q*4.0, 1.2, q*5.2, "45 Ω back termination"); s.rail(1.2, q*5.2 if q > 0 else -5.2, "") ; s.t(1.65, q*5.35, "VTT (+5 V)", color="#b5302a", weight="bold")
+    s.w((1.2, yo), (1.2, q*4.0)); s.res(1.2, q*4.0, 1.2, q*5.2, "45 Ω back termination"); s.rail(1.2, q*5.2 if q > 0 else -5.2, "") ; s.t(1.65, q*5.35, "VTT (+4.5 V)", color="#b5302a", weight="bold")
     s.res(13.6, yi, 13.6, q*.45, "50 Ω"); s.dot(1.2, yo)
     for x in XC: s.w((x-.35, yi), (x-.35, q*1.0)); s.dot(x-.35, yi); s.w((x+.35, yo), (x+.35, q*1.0), c="#1a1a1a"); s.dot(x+.35, yo)
     s.pin(14.6, yo, out, "left"); s.w((14.6, yo), (16.3, yo)); s.a.texts[-1].set_position((14.35, yo+.4*q))
@@ -44,11 +44,11 @@ for q, inn, out, y in ((1, "INP", "OUTN", 0), (-1, "INN", "OUTP", 0)):
     s.line(16.5, 20.2, yo, c="#fbe7b2"); s.w((16.3, yo), (16.5, yo)); s.w((20.2, yo), (20.9, yo), (20.9, yo+.0)); 
     s.res(20.9, yo, 20.9, yo+q*1.5, "50 Ω far end"); s.w((20.55, yo+q*1.5), (21.25, yo+q*1.5), c="#b5302a", lw=2.2); s.t(21.35, yo+q*1.5, "VTT", color="#b5302a", weight="bold")
     for x in (17.1, 18.35, 19.6): s.diode(x, yo-1.5, yo-.14); s.gnd(x, yo-1.5)
-s.w((13.6, .45), (13.6, -.45)); s.dot(13.6, 0); s.w((13.6, 0), (14.3, 0)); s.t(14.4, 0, "VBB 1.65 V", color="#b5302a", weight="bold")
+s.w((13.6, .45), (13.6, -.45)); s.dot(13.6, 0); s.w((13.6, 0), (14.3, 0)); s.t(14.4, 0, "VBB 1.6 V", color="#b5302a", weight="bold")
 for x, n in zip(XC, (1, 2, 8)): s.box(x-.75, -1, x+.75, 1, f"gain\ncell {n}")
 s.t(9, 0, "• • •", "center"); s.t(5, 4.25, "output lines: 220 µm per section, 5 µm TopMetal2", "left", fs=8.5); s.t(-1.7, 2.6, "input lines: 220 µm per\nsection, 3 µm TopMetal2", "left", fs=8.5)
 s.a.add_patch(plt.Rectangle((15.9, -5.75), 6.75, 11.5, fc="none", ec="#888", ls="--", lw=1.2)); s.t(19.3, 6.0, "reference MZM (off chip)", "center", fs=10, weight="bold")
-s.t(21.05, 0, "junctions:\ncathode on signal,\nanode at ground,\n+3.9 V reverse bias", "center", fs=8.5, style="italic"); s.save("schematic_top")
+s.t(21.05, 0, "junctions:\ncathode on signal,\nanode at ground,\n+3.4 V reverse bias", "center", fs=8.5, style="italic"); s.save("schematic_top")
 
 # ------------------------------------------------------------ gain cell and bias
 s = S(18.2, 16.9, -9.2, -7.7)
@@ -57,7 +57,7 @@ for q, i, o, n in ((-1, "INP line", "OUTN line", "p"), (1, "INN line", "OUTP lin
     s.npn(x, 3.2, d, "Q1\nnpn13G2\n6 × 0.07×0.9 µm" if q < 0 else ""); s.npn(x, 5.8, d, "Q2\nnpn13G2V\n5 × 0.12×5 µm" if q < 0 else "")
     s.w((x, 4.0), (x, 5.0)); s.w((x, 6.6), (x, 8.2)); s.a.plot([x], [8.2], "s", c=B, ms=7); s.t(x, 8.6, o, "center", color=B, weight="bold")
     s.w((x+q*.8, 3.2), (x+q*4.6, 3.2)); s.a.plot([x+q*4.6], [3.2], "s", c=B, ms=7); s.t(x+q*4.6, 3.65, i, "center", color=B, weight="bold")
-    b = x+q*1.6; s.w((x+q*.8, 5.8), (b, 5.8)); s.dot(b, 5.8); s.cap(b, 5.8, b, 4.4, "0.9 pF", q); s.gnd(b, 4.4); s.res(b, 5.8, x+q*3.7, 5.8, "20 Ω"); s.w((x+q*3.7, 5.8), (x+q*3.7, 6.4)); s.rail(x+q*3.7, 6.4, "VCAS +2.5 V")
+    b = x+q*1.6; s.w((x+q*.8, 5.8), (b, 5.8)); s.dot(b, 5.8); s.cap(b, 5.8, b, 4.4, "0.9 pF", q); s.gnd(b, 4.4); s.res(b, 5.8, x+q*3.7, 5.8, "20 Ω"); s.w((x+q*3.7, 5.8), (x+q*3.7, 6.4)); s.rail(x+q*3.7, 6.4, "VCAS +2.3 V")
     e = 2.0; s.w((x, 2.4), (x, e)); s.dot(x, e); s.w((x+q*2.9, e), (q*.7, e))      # emitter node bar
     for xx in (q*.7, x, x+q*2.9): pass
     s.res(q*.7, e, q*.7, 0, "32 Ω", q); s.cap(x, e, x, 0, "41 fF", q); s.res(x+q*2.9, e, x+q*2.9, 1.0, "45 Ω", q); s.cap(x+q*2.9, 1.0, x+q*2.9, 0, "200 fF", q); s.w((q*.7, 0), (x+q*2.9, 0)); s.dot(x, 0); s.dot(q*.7, 0)

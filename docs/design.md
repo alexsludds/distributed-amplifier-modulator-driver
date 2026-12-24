@@ -10,46 +10,49 @@ All numbers are simulation; nothing has been fabricated.
 ## Reverse bias
 
 The MZM junctions are connected **cathode to the driver output, anode to ground**. Outputs are open-collector and DC-coupled:
-the on-chip 45 ohm back termination and the MZM's far-end 50 ohm termination both return to VTT = 5 V, so the output common mode
-(+3.9 V) *is* the reverse bias. There is no bias tee and no DC block. The 50 ohm at the far end must go to VTT, not to ground.
+the on-chip 45 ohm back termination and the MZM's far-end 50 ohm termination both return to VTT = 4.5 V, so the output common mode
+(+3.4 V) *is* the reverse bias. There is no bias tee and no DC block. The 50 ohm at the far end must go to VTT, not to ground.
 
 | condition | junction reverse voltage |
 |---|---|
-| quiescent | 3.90 V |
-| 64 GBd NRZ, full swing | 2.51 to 4.98 V |
-| lowest over 14 PVT/parasitic cases (VTT = 4.75 V) | 2.36 V |
-| input overdriven 2x, VTT = 4.75 V | 2.16 V |
-| IREF, VBB or VCAS missing | 5.0 V |
-| VTT missing, VCAS present | 1.2 V (still reverse, but see bring-up) |
+| quiescent | 3.41 V |
+| 64 GBd NRZ, full swing | 2.11 to 4.47 V |
+| lowest over 14 PVT/parasitic cases, 53 GBd NRZ (VTT = 4.275 V) | 1.97 V |
+| input overdriven 2x, VTT = 4.275 V | 1.87 V |
+| IREF, VBB or VCAS missing | 4.5 V |
+| VTT missing, VCAS present | 1.1 V (still reverse, but see bring-up) |
 
-The modulator's junction must be rated for at least 5.5 V reverse.
+The modulator's junction must be rated for at least 5 V reverse.
+
+VTT was 5 V in the first version. The cascode set that value, not the modulator, and 4.5 V keeps every spec that 5 V met; see the supply table in the [README](../README.md#why-the-supply-is-45-v).
 
 ## Architecture
 
 | choice | reason |
 |---|---|
 | Distributed, 8 sections, 220 um pitch | absorbs HBT capacitance into 50 ohm lines; more sections add loss, fewer lose swing |
-| Cascode: `npn13G2` (Nx 6) + `npn13G2V` (Nx 5 x 5 um) | the fast device sees 0.9 V, the high-voltage device takes the output swing |
-| 12.5 mA per cell, 32 ohm emitter degeneration | 4 Vppd at 2.4 % THD, needed for PAM4 |
+| Cascode: `npn13G2` (Nx 6) + `npn13G2V` (Nx 5 x 5 um) | the fast device sees 0.8 V, the high-voltage device takes the output swing |
+| 12.5 mA per cell, 32 ohm emitter degeneration | 4 Vppd at 2.5 % THD, needed for PAM4 |
 | Emitter R-C (45 ohm + 200 fF) and 21 fF peaking | flattens the low-frequency shelf and pre-compensates MZM roll-off |
 | Tail snubber 13 ohm + 400 fF | without it the common mode is potentially unstable above ~110 GHz in the fast corner; no effect on the differential signal |
 | OUT- beside IN+, grounded shield between | no RF crossings; without the shield, output-to-input coupling gave 5.7 dB regenerative peaking |
 
-## Post-layout results (typical, 60 C, VTT 5 V, VCAS 2.5 V, VBB 1.65 V, IREF 2.5 mA)
+## Post-layout results (typical, 60 C, VTT 4.5 V, VCAS 2.3 V, VBB 1.6 V, IREF 2.5 mA)
 
 | | |
 |---|---|
-| Differential gain | 12.6 dB, +/-0.6 dB to 67 GHz |
-| Driver 3 dB bandwidth | 91 GHz (66 GHz in the slow corner) |
-| S11 / S22 to 67 GHz | < -15.8 / < -12.8 dB |
+| Differential gain | 12.6 dB, +/-0.7 dB to 67 GHz |
+| Driver 3 dB bandwidth | 88 GHz (64 GHz in the slow corner) |
+| S11 / S22 to 67 GHz | < -16.4 / < -12.7 dB |
 | mu, differential and common mode, to 200 GHz | > 1.03 in every corner |
-| Swing at MZM | 4.0 Vppd at 1.03 Vppd in, 2.4 % THD; 4.4 Vppd static limit |
-| Driver + MZM optical bandwidth | 40 GHz (28 to 50 GHz over corners); the MZM alone is 36 GHz |
-| NRZ optical eye opening | 0.88 / 0.86 / 0.80 at 53 / 64 / 80 GBd; ER 5.6 / 5.5 / 5.1 dB |
-| PAM4 53 GBd (106 Gb/s) | 0.60 of ideal eye height, no receiver equalizer, no noise |
-| Supply power | 473 mW, including both terminations |
+| Swing at MZM | 4.0 Vppd at 1.04 Vppd in, 2.5 % THD; 4.4 Vppd static limit |
+| Driver + MZM optical bandwidth | 43 GHz (28 to 58 GHz over corners); the MZM alone is 39 GHz |
+| NRZ optical eye opening | 0.88 / 0.87 / 0.82 at 53 / 64 / 80 GBd; ER 5.7 / 5.5 / 5.2 dB |
+| PAM4 53 GBd (106 Gb/s) | 0.59 of ideal eye height, no receiver equalizer, no noise |
+| Supply power | 424 mW, including both terminations |
 
-Full corner table: `results/summary.json`.
+The eye rows use an ideal 1.0 Vppd source without transmit FFE; the README eyes use a band-limited 0.9 Vppd SerDes with FFE.
+Full corner results: `results/summary.json`. Corner definitions and the tapered-line study: [README](../README.md#corners-simulated).
 
 ## Verification
 
@@ -64,18 +67,19 @@ Full corner table: `results/summary.json`.
 
 ## Limits and assumptions
 
-* **The MZM is assumed**, not measured: 2.5 mm, VpiL 2.2 V.cm, 365 fF/mm at 0 V, 4 ohm.mm, index 3.9, 40 pH bump. Replace `MZ` in `sim/design.py`.
-* **Cascode voltage**: peak VCE is 3.1 V (3.4 V worst corner) against BVCEO 2.2-2.5 V. This relies on the low-impedance base (BVCER); peak VCB 2.6 V against BVCBO 7 V. Review with IHP before tape-out.
+* **The MZM is assumed**, not measured: 2.0 mm, biased 10 degrees below quadrature, VpiL 2.2 V.cm, 365 fF/mm at 0 V, 4 ohm.mm, index 3.9, 40 pH bump. Replace `MZ` in `sim/design.py`.
+* **Cascode voltage**: peak VCE is 2.8 V (3.0 V worst corner) against BVCEO 2.2-2.5 V. This relies on the low-impedance base (BVCER); peak VCB 2.3 V against BVCBO 7 V. Review with IHP before tape-out.
 * Resistors are ideal with +/-10 % corners (the PDK resistor model could not be run on this machine). HBTs use the PDK VBIC models. No mismatch, noise or self-heating coupling between cells.
 * EM metal is lossless; line loss comes from a 2-D skin-effect model.
-* The emitter equalizer was designed for this MZM. With R +10 % the optical bandwidth falls to 32 GHz.
+* The emitter equalizer was designed for a 2.5 mm version of this MZM. With R +10 % the optical bandwidth falls to 39 GHz.
+* Inputs need external DC-blocking capacitors, 100 nF per side (16 kHz cutoff), unless the source common mode equals VBB. They are ideal in simulation and not included in the eyes.
 * Drive it differentially: common-mode gain peaks at 8.9 dB near 41 GHz.
 * No ESD protection on the RF pads.
 
 ## Bring-up
 
 1. Set current limits: VTT 130 mA, VCAS 20 mA. Turn on VTT first, then VBB, VCAS, IREF. Reverse the order to power down.
-2. **Never leave VCAS on without VTT**: the cascode collector junctions conduct and VCAS sources ~200 mA into the VTT rail.
+2. **Never leave VCAS on without VTT**: the cascode collector junctions conduct and VCAS sources ~190 mA into the VTT rail.
 
 ## Files
 
