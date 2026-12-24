@@ -1,4 +1,14 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+This project contains the design, layout and verification work of a distributed HBT SiGe based differential modulator driver in IHPs 130nm SiGe process.
+
+# Disclaimer
+
+Note: this entire project + layout + checking spec across corners is done by Opus 5.6. This is really a test for me to understand the model capabilities. The initial prompt is below. Generally, the model worked very well and setup it's own environment and total token costs at API pricing were <$100. After the original prompt, I only did some light "cleanup" work asking for some figures and for a collection of specs it has come up with to be adjusted. It ran for ~6 hours total to design the full chip + do the layout.
+
+Original prompt: I want you to design for me a distributed amplifier in the open source SiGe PDK (130nm IHP). This includes doing research, coming up with some architecture level choices, coming back with final layout and simulation. You are first going to design a variant of this to driver silicon photonic MZM. Include the fact that MZM must be driven in reverse bias.
+
+![Full layout](docs/layout_full.png)
+
+Final GDS: [layout/out/da_mzm_driver_filled.gds](layout/out/da_mzm_driver_filled.gds). Design choices, verification and sources: [docs/design.md](docs/design.md).
 
 # Distributed amplifier modulator driver
 
@@ -21,8 +31,6 @@ Nominal conditions: VTT 4.5 V, VCAS 2.3 V, VBB 1.6 V, IREF 2.5 mA, 60 °C chip t
 | S22, up to 50 GHz | < −10 | −12.8 | −13.8 | −11.7 | dB | extra wiring C |
 | Saturated output swing (DC) | > 4 | 4.37 | 4.14 | 4.58 | Vppd | R −10% |
 | THD at 4 Vppd | < 5 | 2.5 | 1.7 | 4.4 | % | R −10% |
-| Stability factor µ, differential, to 200 GHz | > 1 | 1.04 | 1.03 | 1.06 |  | all fast |
-| Stability factor µ, common mode, to 200 GHz | > 1 | 1.04 | 1.03 | 1.06 |  | all fast |
 | Power, both terminations included | < 500 | 424 | 398 | 447 | mW | supplies high |
 | Driver + reference MZM optical bandwidth | > 30 | 43 | **28** ✗ | 58 | GHz | all slow |
 | Lowest junction reverse bias, 53 GBd NRZ | > 1 | 2.15 | 1.97 | 2.34 | V | supplies low |
@@ -231,5 +239,3 @@ The scripts expect the [IHP open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) 
 | Spec sheet simulations | `python sim/final.py main`, `corners 0 2`, `corners 1 2`, then `merge`; `python sim/tj.py`; `python sim/lowf.py` |
 | SerDes taps and eye diagrams | `python sim/tx.py opt <fmt>`, `opt <fmt> mzm`, `eval <fmt>`, `python sim/omt.py corners`, then `tx.py plot`; formats are nrz53, nrz106, pam53, pam106 |
 | Schematics and this README | `python docs/schematic.py`, `python sim/readme.py` |
-
-Final GDS: [layout/out/da_mzm_driver_filled.gds](layout/out/da_mzm_driver_filled.gds). Design choices, verification and sources: [docs/design.md](docs/design.md).
