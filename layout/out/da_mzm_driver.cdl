@@ -1,0 +1,205 @@
+* LVS reference: distributed MZM driver
+.SUBCKT da_mzm_driver INP INN OUTP OUTN VTT VCAS VBB IREF GND
+Q1p1 mp1 INP ep1 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p1 OUTN vbp1 mp1 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp1 ep1 t1 GND rppd w=12.0u l=1.21u m=1
+RCCp1 vbp1 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp1 vbp1 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp1 ep1 t1 cap_cmim w=5.2u l=5.2u m=1
+REQp1 ep1 eqp1 GND rppd w=5.0u l=0.595u m=1
+CEQp1 eqp1 t1 cap_cmim w=21.2u l=6.2u m=1
+Q1n1 mn1 INN en1 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n1 OUTP vbn1 mn1 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn1 en1 t1 GND rppd w=12.0u l=1.21u m=1
+RCCn1 vbn1 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn1 vbn1 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn1 en1 t1 cap_cmim w=5.2u l=5.2u m=1
+REQn1 en1 eqn1 GND rppd w=5.0u l=0.595u m=1
+CEQn1 eqn1 t1 cap_cmim w=21.2u l=6.2u m=1
+QT1 t1 vbt1 et1 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT1 et1 GND GND rppd w=20.0u l=0.66u m=1
+RBT1 vbt1 VBT GND rppd w=2.0u l=0.5u m=1
+CT1 vbt1 GND cap_cmim w=18.3u l=18.3u m=1
+RSN1 t1 sn1 GND rppd w=12.0u l=0.5u m=1
+CSN1 sn1 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p2 mp2 INP ep2 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p2 OUTN vbp2 mp2 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp2 ep2 t2 GND rppd w=12.0u l=1.21u m=1
+RCCp2 vbp2 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp2 vbp2 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp2 ep2 t2 cap_cmim w=5.2u l=5.2u m=1
+REQp2 ep2 eqp2 GND rppd w=5.0u l=0.595u m=1
+CEQp2 eqp2 t2 cap_cmim w=21.2u l=6.2u m=1
+Q1n2 mn2 INN en2 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n2 OUTP vbn2 mn2 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn2 en2 t2 GND rppd w=12.0u l=1.21u m=1
+RCCn2 vbn2 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn2 vbn2 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn2 en2 t2 cap_cmim w=5.2u l=5.2u m=1
+REQn2 en2 eqn2 GND rppd w=5.0u l=0.595u m=1
+CEQn2 eqn2 t2 cap_cmim w=21.2u l=6.2u m=1
+QT2 t2 vbt2 et2 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT2 et2 GND GND rppd w=20.0u l=0.66u m=1
+RBT2 vbt2 VBT GND rppd w=2.0u l=0.5u m=1
+CT2 vbt2 GND cap_cmim w=18.3u l=18.3u m=1
+RSN2 t2 sn2 GND rppd w=12.0u l=0.5u m=1
+CSN2 sn2 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p3 mp3 INP ep3 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p3 OUTN vbp3 mp3 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp3 ep3 t3 GND rppd w=12.0u l=1.21u m=1
+RCCp3 vbp3 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp3 vbp3 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp3 ep3 t3 cap_cmim w=5.2u l=5.2u m=1
+REQp3 ep3 eqp3 GND rppd w=5.0u l=0.595u m=1
+CEQp3 eqp3 t3 cap_cmim w=21.2u l=6.2u m=1
+Q1n3 mn3 INN en3 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n3 OUTP vbn3 mn3 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn3 en3 t3 GND rppd w=12.0u l=1.21u m=1
+RCCn3 vbn3 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn3 vbn3 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn3 en3 t3 cap_cmim w=5.2u l=5.2u m=1
+REQn3 en3 eqn3 GND rppd w=5.0u l=0.595u m=1
+CEQn3 eqn3 t3 cap_cmim w=21.2u l=6.2u m=1
+QT3 t3 vbt3 et3 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT3 et3 GND GND rppd w=20.0u l=0.66u m=1
+RBT3 vbt3 VBT GND rppd w=2.0u l=0.5u m=1
+CT3 vbt3 GND cap_cmim w=18.3u l=18.3u m=1
+RSN3 t3 sn3 GND rppd w=12.0u l=0.5u m=1
+CSN3 sn3 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p4 mp4 INP ep4 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p4 OUTN vbp4 mp4 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp4 ep4 t4 GND rppd w=12.0u l=1.21u m=1
+RCCp4 vbp4 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp4 vbp4 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp4 ep4 t4 cap_cmim w=5.2u l=5.2u m=1
+REQp4 ep4 eqp4 GND rppd w=5.0u l=0.595u m=1
+CEQp4 eqp4 t4 cap_cmim w=21.2u l=6.2u m=1
+Q1n4 mn4 INN en4 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n4 OUTP vbn4 mn4 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn4 en4 t4 GND rppd w=12.0u l=1.21u m=1
+RCCn4 vbn4 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn4 vbn4 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn4 en4 t4 cap_cmim w=5.2u l=5.2u m=1
+REQn4 en4 eqn4 GND rppd w=5.0u l=0.595u m=1
+CEQn4 eqn4 t4 cap_cmim w=21.2u l=6.2u m=1
+QT4 t4 vbt4 et4 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT4 et4 GND GND rppd w=20.0u l=0.66u m=1
+RBT4 vbt4 VBT GND rppd w=2.0u l=0.5u m=1
+CT4 vbt4 GND cap_cmim w=18.3u l=18.3u m=1
+RSN4 t4 sn4 GND rppd w=12.0u l=0.5u m=1
+CSN4 sn4 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p5 mp5 INP ep5 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p5 OUTN vbp5 mp5 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp5 ep5 t5 GND rppd w=12.0u l=1.21u m=1
+RCCp5 vbp5 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp5 vbp5 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp5 ep5 t5 cap_cmim w=5.2u l=5.2u m=1
+REQp5 ep5 eqp5 GND rppd w=5.0u l=0.595u m=1
+CEQp5 eqp5 t5 cap_cmim w=21.2u l=6.2u m=1
+Q1n5 mn5 INN en5 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n5 OUTP vbn5 mn5 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn5 en5 t5 GND rppd w=12.0u l=1.21u m=1
+RCCn5 vbn5 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn5 vbn5 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn5 en5 t5 cap_cmim w=5.2u l=5.2u m=1
+REQn5 en5 eqn5 GND rppd w=5.0u l=0.595u m=1
+CEQn5 eqn5 t5 cap_cmim w=21.2u l=6.2u m=1
+QT5 t5 vbt5 et5 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT5 et5 GND GND rppd w=20.0u l=0.66u m=1
+RBT5 vbt5 VBT GND rppd w=2.0u l=0.5u m=1
+CT5 vbt5 GND cap_cmim w=18.3u l=18.3u m=1
+RSN5 t5 sn5 GND rppd w=12.0u l=0.5u m=1
+CSN5 sn5 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p6 mp6 INP ep6 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p6 OUTN vbp6 mp6 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp6 ep6 t6 GND rppd w=12.0u l=1.21u m=1
+RCCp6 vbp6 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp6 vbp6 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp6 ep6 t6 cap_cmim w=5.2u l=5.2u m=1
+REQp6 ep6 eqp6 GND rppd w=5.0u l=0.595u m=1
+CEQp6 eqp6 t6 cap_cmim w=21.2u l=6.2u m=1
+Q1n6 mn6 INN en6 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n6 OUTP vbn6 mn6 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn6 en6 t6 GND rppd w=12.0u l=1.21u m=1
+RCCn6 vbn6 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn6 vbn6 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn6 en6 t6 cap_cmim w=5.2u l=5.2u m=1
+REQn6 en6 eqn6 GND rppd w=5.0u l=0.595u m=1
+CEQn6 eqn6 t6 cap_cmim w=21.2u l=6.2u m=1
+QT6 t6 vbt6 et6 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT6 et6 GND GND rppd w=20.0u l=0.66u m=1
+RBT6 vbt6 VBT GND rppd w=2.0u l=0.5u m=1
+CT6 vbt6 GND cap_cmim w=18.3u l=18.3u m=1
+RSN6 t6 sn6 GND rppd w=12.0u l=0.5u m=1
+CSN6 sn6 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p7 mp7 INP ep7 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p7 OUTN vbp7 mp7 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp7 ep7 t7 GND rppd w=12.0u l=1.21u m=1
+RCCp7 vbp7 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp7 vbp7 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp7 ep7 t7 cap_cmim w=5.2u l=5.2u m=1
+REQp7 ep7 eqp7 GND rppd w=5.0u l=0.595u m=1
+CEQp7 eqp7 t7 cap_cmim w=21.2u l=6.2u m=1
+Q1n7 mn7 INN en7 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n7 OUTP vbn7 mn7 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn7 en7 t7 GND rppd w=12.0u l=1.21u m=1
+RCCn7 vbn7 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn7 vbn7 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn7 en7 t7 cap_cmim w=5.2u l=5.2u m=1
+REQn7 en7 eqn7 GND rppd w=5.0u l=0.595u m=1
+CEQn7 eqn7 t7 cap_cmim w=21.2u l=6.2u m=1
+QT7 t7 vbt7 et7 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT7 et7 GND GND rppd w=20.0u l=0.66u m=1
+RBT7 vbt7 VBT GND rppd w=2.0u l=0.5u m=1
+CT7 vbt7 GND cap_cmim w=18.3u l=18.3u m=1
+RSN7 t7 sn7 GND rppd w=12.0u l=0.5u m=1
+CSN7 sn7 GND cap_cmim w=16.3u l=16.3u m=1
+Q1p8 mp8 INP ep8 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2p8 OUTN vbp8 mp8 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REp8 ep8 t8 GND rppd w=12.0u l=1.21u m=1
+RCCp8 vbp8 VCAS GND rppd w=8.0u l=0.5u m=1
+CBp8 vbp8 GND cap_cmim w=50.0u l=12.0u m=1
+CDEp8 ep8 t8 cap_cmim w=5.2u l=5.2u m=1
+REQp8 ep8 eqp8 GND rppd w=5.0u l=0.595u m=1
+CEQp8 eqp8 t8 cap_cmim w=21.2u l=6.2u m=1
+Q1n8 mn8 INN en8 GND npn13G2 le=900.0n we=70.00n Nx=6 m=1
+Q2n8 OUTP vbn8 mn8 GND npn13G2v le=5.0u we=120.00n Nx=5 m=1
+REn8 en8 t8 GND rppd w=12.0u l=1.21u m=1
+RCCn8 vbn8 VCAS GND rppd w=8.0u l=0.5u m=1
+CBn8 vbn8 GND cap_cmim w=50.0u l=12.0u m=1
+CDEn8 en8 t8 cap_cmim w=5.2u l=5.2u m=1
+REQn8 en8 eqn8 GND rppd w=5.0u l=0.595u m=1
+CEQn8 eqn8 t8 cap_cmim w=21.2u l=6.2u m=1
+QT8 t8 vbt8 et8 GND npn13G2 le=900.0n we=70.00n Nx=10 m=1
+RT8 et8 GND GND rppd w=20.0u l=0.66u m=1
+RBT8 vbt8 VBT GND rppd w=2.0u l=0.5u m=1
+CT8 vbt8 GND cap_cmim w=18.3u l=18.3u m=1
+RSN8 t8 sn8 GND rppd w=12.0u l=0.5u m=1
+CSN8 sn8 GND cap_cmim w=16.3u l=16.3u m=1
+Rterm_OUTP OUTP VTT GND rppd w=50.0u l=8.38u m=1
+Rterm_OUTN OUTN VTT GND rppd w=50.0u l=8.38u m=1
+Rterm_INP INP VBB GND rppd w=20.0u l=3.58u m=1
+Rterm_INN INN VBB GND rppd w=20.0u l=3.58u m=1
+QTR IREF vbtr etr GND npn13G2 le=900.0n we=70.00n Nx=2 m=1
+QBH VCAS IREF VBT GND npn13G2 le=900.0n we=70.00n Nx=2 m=1
+RTR etr GND GND rppd w=4.0u l=0.655u m=1
+RBTR vbtr VBT GND rppd w=2.0u l=0.5u m=1
+RBH VBT GND GND rppd w=2.0u l=7.42u m=1
+CIREF IREF GND cap_cmim w=18.0u l=18.0u m=1
+CZ0 VTT GND cap_cmim w=88.0u l=32.0u m=1
+CZ1 VTT GND cap_cmim w=88.0u l=32.0u m=1
+CZ2 VTT GND cap_cmim w=88.0u l=32.0u m=1
+CZ3 VTT GND cap_cmim w=88.0u l=32.0u m=1
+CZ4 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ5 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ6 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ7 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ8 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ9 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ10 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ11 VCAS GND cap_cmim w=88.0u l=32.0u m=1
+CZ12 VBB GND cap_cmim w=88.0u l=32.0u m=1
+CZ13 VBB GND cap_cmim w=88.0u l=32.0u m=1
+CZ14 VBB GND cap_cmim w=88.0u l=32.0u m=1
+CZ15 VBB GND cap_cmim w=88.0u l=32.0u m=1
+.ENDS

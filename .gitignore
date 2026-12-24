@@ -1,0 +1,7 @@
+layout/out/drc/
+layout/out/lvs/
+layout/out/pex/
+layout/out/*.log
+em/log*.txt
+__pycache__/
+.DS_Store

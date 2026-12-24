@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Driver and MZM simulation</title><style>
+:root{--s1:#257de0;--s2:#f47230}
+@media (prefers-color-scheme:dark){:root{--s1:#338ced;--s2:#e76624}}
+body{margin:0;color:var(--foreground);font:13px var(--font-sans)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+h3{font-size:13px;font-weight:600;margin:0 0 4px}.k{color:var(--muted-foreground);font-size:12px;min-height:18px}.k i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin:0 5px 0 0}.k span{margin-right:12px}
+svg,canvas{width:100%;height:210px;display:block}svg text{fill:var(--muted-foreground);font-size:11px}.gr{stroke:var(--border)}
+</style></head><body><div class="g">
+<div><h3>Driver gain, and full link response (dB)</h3><div class="k" id="k1"></div><svg id="a"></svg></div>
+<div><h3>Reverse bias on the MZM junctions, 64 GBd (V)</h3><div class="k" id="k2"></div><svg id="b"></svg></div>
+<div><h3>Optical eye, 64 GBd NRZ</h3><div class="k">normalized power, two symbols</div><canvas id="c"></canvas></div>
+<div><h3>Optical eye, 53 GBd PAM4</h3><div class="k">normalized power, two symbols</div><canvas id="d"></canvas></div>
+</div><script>
+const D=/*DATA*/;const N="http://www.w3.org/2000/svg",cs=getComputedStyle(document.documentElement);
+function line(id,kid,d,names,y0,y1,xt,yt,u,fd,ref){
+ const s=document.getElementById(id),K=document.getElementById(kid),W=s.clientWidth,H=210,l=30,b=32,t=8,X=v=>l+(v-xt[0])/(xt.at(-1)-xt[0])*(W-l-8),Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const e=(n,a,x)=>{const q=document.createElementNS(N,n);for(const k in a)q.setAttribute(k,a[k]);if(x!=null)q.textContent=x;s.appendChild(q);return q};
+ yt.forEach(v=>{e("line",{x1:l,x2:W-8,y1:Y(v),y2:Y(v),class:"gr"});e("text",{x:l-5,y:Y(v)+4,"text-anchor":"end"},v)});
+ xt.forEach(v=>e("text",{x:X(v),y:H-b+15,"text-anchor":"middle"},v));e("text",{x:W-8,y:H-3,"text-anchor":"end"},u);
+ if(ref){e("line",{x1:l,x2:W-8,y1:Y(ref[0]),y2:Y(ref[0]),style:"stroke:var(--destructive);stroke-width:1.5"});e("text",{x:l+6,y:Y(ref[0])-5},ref[1])}
+ d.y.forEach((y,i)=>e("path",{d:"M"+d.x.map((v,j)=>X(v).toFixed(1)+","+Y(Math.max(y0,y[j])).toFixed(1)).join("L"),fill:"none",style:`stroke:var(--s${i+1});stroke-width:2`}));
+ const c=e("line",{y1:t,y2:H-b,style:"stroke:var(--muted-foreground)",visibility:"hidden"});
+ const leg=j=>{K.innerHTML=names.map((n,i)=>`<span><i style="background:var(--s${i+1})"></i>${n}${j==null?"":" "+d.y[i][j].toFixed(1)}</span>`).join("")+(j==null?"":`<span>${fd(d.x[j])}</span>`)};leg();
+ s.onpointermove=v=>{const x=xt[0]+(v.offsetX-l)/(W-l-8)*(xt.at(-1)-xt[0]);let j=0;d.x.forEach((q,i)=>{if(Math.abs(q-x)<Math.abs(d.x[j]-x))j=i});c.setAttribute("x1",X(d.x[j]));c.setAttribute("x2",X(d.x[j]));c.setAttribute("visibility","visible");leg(j)};s.onpointerleave=()=>{c.setAttribute("visibility","hidden");leg()};}
+function eye(id,T){const c=document.getElementById(id),r=devicePixelRatio||1,W=c.clientWidth,H=210;c.width=W*r;c.height=H*r;const g=c.getContext("2d");g.scale(r,r);g.font="11px sans-serif";
+ for(const v of [0,.5,1]){const y=8+(1-v)*(H-26);g.strokeStyle=cs.getPropertyValue("--border");g.beginPath();g.moveTo(26,y);g.lineTo(W-4,y);g.stroke();g.fillStyle=cs.getPropertyValue("--muted-foreground");g.fillText(v,4,y+4)}
+ g.strokeStyle=cs.getPropertyValue("--s1");g.globalAlpha=.3;for(const [x,y] of T){g.beginPath();x.forEach((v,i)=>g.lineTo(26+v/2*(W-30),8+(1-y[i])*(H-26)));g.stroke()}}
+line("a","k1",D.sp,["driver S21","driver + MZM, relative to DC"],-20,15,[0,20,40,60,80,100],[-20,-10,-3,0,10],"GHz",v=>v+" GHz");
+line("b","k2",D.vj,["lowest point","highest point"],-.5,5.5,[1,1.2,1.4,1.6],[0,1,2,3,4,5],"ns",v=>v+" ns",[0,"forward bias would start here"]);
+eye("c",D.eyes.nrz64);eye("d",D.eyes.pam53);
+</script></body></html>
