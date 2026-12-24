@@ -13,7 +13,7 @@ def row(name, k, u, worst, spec, f="{:.1f}"):
     return f"| {name} | {'—' if spec is None else ('> ' if worst == 'min' else '< ')+format(spec, 'g').replace('-', '−')} | {h(C['typ'][k])} | {h(min(v))} | {h(max(v))} | {u} | {NM[w]} |"
 MISS = []
 spec = "\n".join([row("Differential gain", "gain", "dB", "min", 12), row("Driver 3 dB bandwidth", "bw", "GHz", "min", 60, "{:.0f}"), row("High-pass cutoff (−3 dB), with 100 nF input capacitors", "fhp", "kHz", "max", 100, "{:.0f}"), row("Gain peaking", "pk", "dB", "max", 2), row("Group delay variation, 2 to 50 GHz (± half of peak-to-peak)", "gdv", "± ps", "max", 5), row("S11, up to 50 GHz", "s11", "dB", "max", -10), row("S22, up to 50 GHz", "s22", "dB", "max", -10),
-  row("Saturated output swing (DC)", "sat_vppd", "Vppd", "min", 4, "{:.2f}"), row("THD at 4 Vppd", "thd_4vppd", "%", "max", 5), row("Stability factor µ, differential, to 200 GHz", "mu_dm", "", "min", 1, "{:.2f}"), row("Stability factor µ, common mode, to 200 GHz", "mu_cm", "", "min", 1, "{:.2f}"),
+  row("Saturated output swing (DC)", "sat_vppd", "Vppd", "min", 4, "{:.2f}"), row("THD at 4 Vppd", "thd_4vppd", "%", "max", 5), 
   row("Power, both terminations included", "P_mW", "mW", "max", 500, "{:.0f}"), row("Driver + reference MZM optical bandwidth", "eo_bw", "GHz", "min", 30, "{:.0f}"), row("Lowest junction reverse bias, 53 GBd NRZ", "vj_min", "V", "min", 1, "{:.2f}"), row("Highest junction reverse bias, 53 GBd NRZ", "vj_max", "V", "max", 5, "{:.2f}"),
   row("Peak cascode collector-base voltage at 4 Vppd", "VCB_cas_pk4", "V", "max", 7, "{:.2f}"), row("Peak cascode collector-emitter voltage at 4 Vppd †", "VCE_cas_pk4", "V", "max", None, "{:.2f}")])
 DN = {**NM, "typ": "Typical", "slow": "All slow", "fast": "All fast", "hbt_bcs": "Fast HBT", "hbt_wcs": "Slow HBT", "V_hi": "Supplies high", "V_lo": "Supplies low", "wire_pess": "Extra wiring C"}
@@ -33,7 +33,17 @@ taps, tapsm = (th+"\n".join(f"| {T[n]} | {tx(n, k)} |" for n in F) for k in ("ta
 bw = {d: ", ".join(pc(X[n][d+"_lobw"]["height"]) for n in F[:3])+" and "+pc(X[F[3]][d+"_lobw"]["height"]) for d in ("drv", "mzm")}
 Q = S["static"]["Vout_q"]; cj = 365/(1+Q/.9)**.4; vj = [m[k] for e in E.values() for c, m in e.items() if "vj_min" in m for k in ("vj_min", "vj_max")]
 missed = "All limits are met in every corner." if not MISS else "✗ marks a missed limit. "+" ".join(m+"." for m in MISS)
-open(R+"README.md", "w").write(f"""<img src="assets/icon.svg" width="64" height="64" alt="">
+open(R+"README.md", "w").write(f"""This project contains the design, layout and verification work of a distributed HBT SiGe based differential modulator driver in IHPs 130nm SiGe process.
+
+# Disclaimer
+
+Note: this entire project + layout + checking spec across corners is done by Opus 5.6. This is really a test for me to understand the model capabilities. The initial prompt is below. Generally, the model worked very well and setup it's own environment and total token costs at API pricing were <$100. After the original prompt, I only did some light "cleanup" work asking for some figures and for a collection of specs it has come up with to be adjusted. It ran for ~6 hours total to design the full chip + do the layout.
+
+Original prompt: I want you to design for me a distributed amplifier in the open source SiGe PDK (130nm IHP). This includes doing research, coming up with some architecture level choices, coming back with final layout and simulation. You are first going to design a variant of this to driver silicon photonic MZM. Include the fact that MZM must be driven in reverse bias.
+
+![Full layout](docs/layout_full.png)
+
+Final GDS: [layout/out/da_mzm_driver_filled.gds](layout/out/da_mzm_driver_filled.gds). Design choices, verification and sources: [docs/design.md](docs/design.md).
 
 # Distributed amplifier modulator driver
 
@@ -222,6 +232,4 @@ The scripts expect the [IHP open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) 
 | Spec sheet simulations | `python sim/final.py main`, `corners 0 2`, `corners 1 2`, then `merge`; `python sim/tj.py`; `python sim/lowf.py` |
 | SerDes taps and eye diagrams | `python sim/tx.py opt <fmt>`, `opt <fmt> mzm`, `eval <fmt>`, `python sim/omt.py corners`, then `tx.py plot`; formats are nrz53, nrz106, pam53, pam106 |
 | Schematics and this README | `python docs/schematic.py`, `python sim/readme.py` |
-
-Final GDS: [layout/out/da_mzm_driver_filled.gds](layout/out/da_mzm_driver_filled.gds). Design choices, verification and sources: [docs/design.md](docs/design.md).
 """)
