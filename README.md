@@ -132,6 +132,21 @@ Output end, with the input terminations:
 
 ![Output end](docs/layout_output.png)
 
+## 3-D renders
+
+[![Whole chip, input end in front](docs/renders/hero.jpg)](render/hero.png)
+
+| | |
+|---|---|
+| [![Input end](docs/renders/input.jpg)](render/input.png) | [![Output end](docs/renders/output.jpg)](render/output.png) |
+| **Input end.** Input lines run from the pads between the grounded shields to the gain cells | **Output end.** The two outer lines carry the output to its pads |
+| [![Gain cell](docs/renders/cell.jpg)](render/cell.png) | [![Sawn chip](docs/renders/cut.jpg)](render/cut.png) |
+| **One gain cell**, all layers. Left to right: tail current source, input pair and cascodes, then the capacitors | **Chip sawn through a gain cell.** The Metal1 ground plane lies under the output line, the shield and the input line. Glowing: emitters of the input pair |
+| [![Transistors](docs/renders/hbt.jpg)](render/hbt.png) | |
+| **Transistors of one half cell**, seen from the back with the silicon taken off. Glowing: emitters (long: cascode, short: input). Teal: active silicon. Pink: polysilicon resistors | |
+
+Built from the GDS shapes with the layer heights of the PDK (`render/scene.py`). Colours tell the layers apart and are not the real ones. The silicon thickness (180 µm) is arbitrary, dummy fill is left out, and the insulator is clear, or left out in the gain cell, sawn and transistor views. Click a picture for full size.
+
 ## SerDes output
 
 The assumed transmitter has a 5-tap FFE, one tap per symbol, and a peak differential output of 0.9 Vpp (dashed lines), followed by a bandwidth limit. The tap magnitudes add up to 1.
@@ -235,6 +250,7 @@ The scripts expect the [IHP open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK) 
 | Step | Command |
 |---|---|
 | Layout and pictures | `python layout/gen.py`, `python layout/pictures.py` |
+| 3-D renders (needs Blender's `bpy` module and KLayout in one Python; set `BPY` to it) | `render/all.sh` |
 | Fill, DRC and LVS | `layout/fill.sh`, `layout/verify.sh` |
 | Spec sheet simulations | `python sim/final.py main`, `corners 0 2`, `corners 1 2`, then `merge`; `python sim/tj.py`; `python sim/lowf.py` |
 | SerDes taps and eye diagrams | `python sim/tx.py opt <fmt>`, `opt <fmt> mzm`, `eval <fmt>`, `python sim/omt.py corners`, then `tx.py plot`; formats are nrz53, nrz106, pam53, pam106 |
