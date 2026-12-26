@@ -7,6 +7,7 @@ Note: this entire project + layout + checking spec across corners is done by Opu
 Original prompt: I want you to design for me a distributed amplifier in the open source SiGe PDK (130nm IHP). This includes doing research, coming up with some architecture level choices, coming back with final layout and simulation. You are first going to design a variant of this to driver silicon photonic MZM. Include the fact that MZM must be driven in reverse bias.
 
 ![Full layout](docs/layout_full.png)
+[![Whole chip, input end in front](docs/renders/hero.jpg)](render/hero.png)
 
 Final GDS: [layout/out/da_mzm_driver_filled.gds](layout/out/da_mzm_driver_filled.gds). Design choices, verification and sources: [docs/design.md](docs/design.md).
 
@@ -133,8 +134,6 @@ Output end, with the input terminations:
 ![Output end](docs/layout_output.png)
 
 ## 3-D renders
-
-[![Whole chip, input end in front](docs/renders/hero.jpg)](render/hero.png)
 
 | | |
 |---|---|
